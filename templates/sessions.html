@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+{# ROSS: add the new-session form and the delete button here #}
+<div class="card">
+  <h2>Workout sessions</h2>
+  <table>
+    <tr><th>Date</th><th>Routine</th><th>Sets</th><th>Notes</th><th></th></tr>
+    {% for s in sessions %}
+    <tr>
+      <td>{{ s.workout_date }}</td><td>{{ s.routine }}</td><td>{{ s.sets }}</td><td>{{ s.notes or '' }}</td>
+      <td><a href="{{ url_for('sessions.session_detail', session_id=s.session_id) }}">open</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

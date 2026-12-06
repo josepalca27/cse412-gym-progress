@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{# BRANDON: add the search box, add form, edit and delete buttons here #}
+<div class="card">
+  <h2>Exercises</h2>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Equipment</th><th>Muscle groups</th></tr>
+    {% for e in exercises %}
+    <tr><td>{{ e.exercise_id }}</td><td>{{ e.name }}</td><td>{{ e.equipment or '' }}</td><td>{{ e.muscle_groups }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

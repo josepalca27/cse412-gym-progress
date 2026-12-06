@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+{# ROSS: add the "add set" form, and edit / delete buttons for each set #}
+<div class="card">
+  <h2>Session on {{ ws.workout_date }}</h2>
+  <p class="muted">{{ ws.notes or 'No notes' }}</p>
+  <table>
+    <tr><th>Set</th><th>Exercise</th><th>Reps</th><th>Weight</th></tr>
+    {% for s in sets %}
+    <tr><td>{{ s.set_id }}</td><td>{{ s.exercise }}</td><td>{{ s.reps }}</td><td>{{ s.weight }}</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ url_for('sessions.list_sessions') }}">&larr; back to sessions</a></p>
+</div>
+{% endblock %}

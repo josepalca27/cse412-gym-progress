@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+{# BRANDON: add the new-routine form and the routine detail page (exercises in the routine) #}
+<div class="card">
+  <h2>Routines</h2>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Created</th><th>Exercises</th></tr>
+    {% for r in routines %}
+    <tr><td>{{ r.routine_id }}</td><td>{{ r.name }}</td><td>{{ r.creation_date }}</td><td>{{ r.exercises }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Personal records</h2>
+  {% if records %}
+  <table>
+    <tr><th>Exercise</th><th>Heaviest weight</th><th>Sessions</th><th>Total volume</th></tr>
+    {% for r in records %}
+    <tr>
+      <td><a href="{{ url_for('progress.progress', exercise_id=r.exercise_id) }}">{{ r.name }}</a></td>
+      <td>{{ r.pr_weight }}</td><td>{{ r.sessions }}</td><td>{{ "{:,.0f}".format(r.total_volume) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No sets logged yet for this user.</p>{% endif %}
+</div>
+{% if history %}
+<div class="card">
+  <h2>Progress over time</h2>
+  <form method="get">
+    <select name="exercise_id" onchange="this.form.submit()">
+      {% for r in records %}
+        <option value="{{ r.exercise_id }}" {{ 'selected' if r.exercise_id == exercise_id }}>{{ r.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <table style="margin-top:10px">
+    <tr><th>Date</th><th>Best weight</th><th style="width:40%"></th><th>Sets</th><th>Volume</th></tr>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.workout_date }}</td><td>{{ h.best_weight }}</td>
+      <td><div class="bar" style="width: {{ (h.best_weight|float / top * 100)|round|int }}%"></div></td>
+      <td>{{ h.sets }}</td><td>{{ "{:,.0f}".format(h.volume) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

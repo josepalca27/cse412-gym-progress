@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Add a user</h2>
+  <form method="post" action="{{ url_for('users.add_user') }}">
+    <input name="username" placeholder="username" required>
+    <input name="email" type="email" placeholder="email" required>
+    <button>Add user</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Users</h2>
+  <table>
+    <tr><th>ID</th><th>Username</th><th>Email</th><th>Sessions</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.user_id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.sessions }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('users.delete_user', user_id=u.user_id) }}"
+              onsubmit="return confirm('Delete {{ u.username }} and all of their routines, sessions and sets?')">
+          <button class="danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

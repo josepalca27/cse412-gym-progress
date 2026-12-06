@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="stats">
+  <div class="stat"><b>{{ totals.sessions }}</b>workout sessions</div>
+  <div class="stat"><b>{{ totals.sets }}</b>sets logged</div>
+  <div class="stat"><b>{{ "{:,.0f}".format(totals.volume) }}</b>total volume (reps x weight)</div>
+  <div class="stat"><b>{{ routines }}</b>routines</div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>Recent sessions</h2>
+  {% if recent %}
+  <table>
+    <tr><th>Date</th><th>Routine</th><th>Sets</th><th>Volume</th><th></th></tr>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.workout_date }}</td><td>{{ r.routine }}</td><td>{{ r.sets }}</td>
+      <td>{{ "{:,.0f}".format(r.volume) }}</td>
+      <td><a href="{{ url_for('sessions.session_detail', session_id=r.session_id) }}">view</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">No sessions yet for this user.</p>{% endif %}
+</div>
+{% endblock %}
