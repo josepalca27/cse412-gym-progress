@@ -1,12 +1,31 @@
 {% extends "base.html" %}
 {% block content %}
-{# BRANDON: add the new-routine form and the routine detail page (exercises in the routine) #}
 <div class="card">
   <h2>Routines</h2>
+
+  <form method="post" action="{{ url_for('exercises.add_routine') }}">
+    <input type="text" name="name" placeholder="New routine name" required maxlength="150">
+    <button type="submit">Create routine</button>
+  </form>
+
   <table>
-    <tr><th>ID</th><th>Name</th><th>Created</th><th>Exercises</th></tr>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Created</th>
+      <th>Exercises</th>
+    </tr>
     {% for r in routines %}
-    <tr><td>{{ r.routine_id }}</td><td>{{ r.name }}</td><td>{{ r.creation_date }}</td><td>{{ r.exercises }}</td></tr>
+    <tr>
+      <td>{{ r.routine_id }}</td>
+      <td><a href="{{ url_for('exercises.view_routine', routine_id=r.routine_id) }}">{{ r.name }}</a></td>
+      <td>{{ r.creation_date }}</td>
+      <td>{{ r.exercises }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="4">No routines yet.</td>
+    </tr>
     {% endfor %}
   </table>
 </div>

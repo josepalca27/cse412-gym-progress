@@ -1,12 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
-{# BRANDON: add the search box, add form, edit and delete buttons here #}
 <div class="card">
   <h2>Exercises</h2>
+
+  <form method="get" action="{{ url_for('exercises.search_exercises') }}">
+    <input type="text" name="q" placeholder="Search by name" value="{{ q or '' }}">
+    <button type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('exercises.list_exercises') }}">Clear</a>{% endif %}
+  </form>
+  <p><a href="{{ url_for('exercises.add_exercise') }}">+ Add exercise</a></p>
+
   <table>
-    <tr><th>ID</th><th>Name</th><th>Equipment</th><th>Muscle groups</th></tr>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Equipment</th>
+      <th>Muscle groups</th>
+      <th>Actions</th>
+    </tr>
     {% for e in exercises %}
-    <tr><td>{{ e.exercise_id }}</td><td>{{ e.name }}</td><td>{{ e.equipment or '' }}</td><td>{{ e.muscle_groups }}</td></tr>
+    <tr>
+      <td>{{ e.exercise_id }}</td>
+      <td>{{ e.name }}</td>
+      <td>{{ e.equipment or '' }}</td>
+      <td>{{ e.muscle_groups }}</td>
+      <td>
+        <a href="{{ url_for('exercises.edit_exercise', exercise_id=e.exercise_id) }}">Edit</a>
+        <form class="inline" method="post"
+          action="{{ url_for('exercises.delete_exercise', exercise_id=e.exercise_id) }}"
+          onsubmit="return confirm('Delete this exercise?');">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="5">No exercises found.</td>
+    </tr>
     {% endfor %}
   </table>
 </div>

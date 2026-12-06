@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ 'Edit exercise' if exercise else 'Add exercise' }}</h2>
+    <form method="post">
+        <p>
+            <label>Name<br>
+                <input type="text" name="name" required maxlength="150" value="{{ exercise.name if exercise else '' }}">
+            </label>
+        </p>
+        <p>
+            <label>Equipment<br>
+                <input type="text" name="equipment" maxlength="150"
+                    value="{{ (exercise.equipment or '') if exercise else '' }}">
+            </label>
+        </p>
+        <p>
+            <label>Muscle groups (comma-separated, e.g. Chest, Triceps)<br>
+                <input type="text" name="muscle_groups" value="{{ exercise.muscle_groups if exercise else '' }}">
+            </label>
+        </p>
+        <button type="submit">{{ 'Save changes' if exercise else 'Add exercise' }}</button>
+        <a href="{{ url_for('exercises.list_exercises') }}">Cancel</a>
+    </form>
+</div>
+{% endblock %}
