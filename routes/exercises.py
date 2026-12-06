@@ -202,3 +202,15 @@ def remove_routine_exercise(routine_id, exercise_id):
                     (routine_id, exercise_id))
     flash("Exercise removed from routine.", "ok")
     return redirect(url_for("exercises.view_routine", routine_id=routine_id))
+
+
+@bp.route("/routines/<int:routine_id>/delete", methods=["POST"])
+def delete_routine(routine_id):
+    if not _owns_routine(routine_id):
+        flash("Routine not found.", "error")
+        return redirect(url_for("exercises.list_routines"))
+    with db.transaction() as cur:
+        cur.execute(
+            "DELETE FROM workout_routine WHERE routine_id = %s", (routine_id,))
+    flash("Routine deleted.", "ok")
+    return redirect(url_for("exercises.list_routines"))
