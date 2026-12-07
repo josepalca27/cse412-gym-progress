@@ -1,16 +1,49 @@
 {% extends "base.html" %}
 {% block content %}
-{# ROSS: add the new-session form and the delete button here #}
+<div class="card">
+  <h3>Log a new session</h3>
+  <form method="post" action="{{ url_for('sessions.add_session') }}">
+    <input type="date" name="workout_date" value="{{ today }}" required>
+    <select name="routine_id">
+      <option value="">(no routine)</option>
+      {% for r in routines %}
+      <option value="{{ r.routine_id }}">{{ r.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="notes" placeholder="Notes (optional)" size="35">
+    <button type="submit">Add session</button>
+  </form>
+</div>
+
 <div class="card">
   <h2>Workout sessions</h2>
+  <form method="get" action="{{ url_for('sessions.list_sessions') }}">
+    From <input type="date" name="start" value="{{ start or '' }}">
+    To <input type="date" name="end" value="{{ end or '' }}">
+    <button type="submit">Filter</button>
+    {% if start or end %}<a href="{{ url_for('sessions.list_sessions') }}">Clear filter</a>{% endif %}
+  </form>
+  <br>
   <table>
     <tr><th>Date</th><th>Routine</th><th>Sets</th><th>Notes</th><th></th></tr>
     {% for s in sessions %}
     <tr>
       <td>{{ s.workout_date }}</td><td>{{ s.routine }}</td><td>{{ s.sets }}</td><td>{{ s.notes or '' }}</td>
-      <td><a href="{{ url_for('sessions.session_detail', session_id=s.session_id) }}">open</a></td>
+      <td>
+        <a class="btn" href="{{ url_for('sessions.session_detail', session_id=s.session_id) }}">Open</a>
+        <form class="inline" method="post" action="{{ url_for('sessions.delete_session', session_id=s.session_id) }}" onsubmit="return confirm('Delete this session and all its sets?')">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </td>
     </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">{% if start or end %}No sessions in this date range.{% else %}No sessions yet. Log one above.{% endif %}</td></tr>
     {% endfor %}
   </table>
 </div>
+<style>
+  /* link styled like the app's buttons (open, back to sessions) */
+  a.btn { display: inline-block; background: #dbe9f1; color: #1b3a4b; border: 1px solid #555; border-radius: 4px; padding: 4px 12px; font-size: 13.3px; text-decoration: none; }
+  a.btn:hover { background: #c4dbe8; }
+</style>
 {% endblock %}

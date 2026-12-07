@@ -1,15 +1,66 @@
 {% extends "base.html" %}
 {% block content %}
-{# ROSS: add the "add set" form, and edit / delete buttons for each set #}
 <div class="card">
   <h2>Session on {{ ws.workout_date }}</h2>
-  <p class="muted">{{ ws.notes or 'No notes' }}</p>
+  <p class="muted">Routine: {{ ws.routine_name or '(no routine)' }} &middot; {{ ws.notes or 'No notes' }}</p>
   <table>
-    <tr><th>Set</th><th>Exercise</th><th>Reps</th><th>Weight</th></tr>
+    <tr><th>Set</th><th>Exercise</th><th>Reps</th><th>Weight</th><th></th></tr>
     {% for s in sets %}
-    <tr><td>{{ s.set_id }}</td><td>{{ s.exercise }}</td><td>{{ s.reps }}</td><td>{{ s.weight }}</td></tr>
+    <tr id="set-{{ s.set_id }}">
+      <td>{{ loop.index }}</td>
+      <td>{{ s.exercise }}</td>
+      <td><span class="view">{{ s.reps }}</span><input class="edit" type="number" name="reps" min="1" value="{{ s.reps }}" form="edit-{{ s.set_id }}" style="width: 70px" required hidden></td>
+      <td><span class="view">{{ s.weight }}</span><input class="edit" type="number" name="weight" min="0" step="0.01" value="{{ s.weight }}" form="edit-{{ s.set_id }}" style="width: 90px" required hidden></td>
+      <td>
+        <button type="button" class="view" onclick="toggleEdit({{ s.set_id }}, true)">Edit</button>
+        <form id="edit-{{ s.set_id }}" class="inline edit" method="post" action="{{ url_for('sessions.edit_set', session_id=ws.session_id, set_id=s.set_id) }}" hidden>
+          <button type="submit">Save</button>
+          <button type="button" onclick="toggleEdit({{ s.set_id }}, false)">Cancel</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('sessions.delete_set', session_id=ws.session_id, set_id=s.set_id) }}">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">No sets logged yet. Add one below.</td></tr>
     {% endfor %}
   </table>
-  <p><a href="{{ url_for('sessions.list_sessions') }}">&larr; back to sessions</a></p>
+  <div style="margin-top: 12px">
+    <a class="btn" href="{{ url_for('sessions.list_sessions') }}">&larr; Back to sessions</a>
+    <form class="inline" method="post" action="{{ url_for('sessions.delete_session', session_id=ws.session_id) }}" onsubmit="return confirm('Delete this session and all its sets?')">
+      <button type="submit" class="danger">Delete session</button>
+    </form>
+  </div>
 </div>
+
+<div class="card">
+  <h3>Add a set</h3>
+  <form method="post" action="{{ url_for('sessions.add_set', session_id=ws.session_id) }}">
+    <select name="exercise_id" required>
+      {% for e in all_exercises %}
+      <option value="{{ e.exercise_id }}">{{ e.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="reps" min="1" placeholder="Reps" required>
+    <input type="number" name="weight" min="0" step="0.01" placeholder="Weight" required>
+    <button type="submit">Add set</button>
+  </form>
+</div>
+<style>
+  /* form.inline in base.html sets display: inline, which would override the hidden attribute */
+  [hidden] { display: none !important; }
+  /* link styled like the app's buttons (open, back to sessions) */
+  a.btn { display: inline-block; background: #dbe9f1; color: #1b3a4b; border: 1px solid #555; border-radius: 4px; padding: 4px 12px; font-size: 13.3px; text-decoration: none; }
+  a.btn:hover { background: #c4dbe8; }
+</style>
+<script>
+  // Edit button: hide the plain values and show the reps / weight inputs with Save and Cancel
+  function toggleEdit(setId, editing) {
+    const row = document.getElementById("set-" + setId);
+    row.querySelectorAll(".view").forEach(el => el.hidden = editing);
+    row.querySelectorAll(".edit").forEach(el => el.hidden = !editing);
+    if (!editing) document.getElementById("edit-" + setId).reset();
+  }
+</script>
 {% endblock %}
